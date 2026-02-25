@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>يم شوب - YemShop</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a3c5e">
+    <style>
+        :root { --primary: #1a3c5e; --accent: #ff8c00; --bg: #f8f9fa; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--bg); color: #333; }
+        header { background: var(--primary); color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; border-radius: 0 0 15px 15px; }
+        .promo-banner { background: var(--accent); color: white; padding: 5px; text-align: center; font-size: 12px; }
+        .container { padding: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: 0.3s; position: relative; }
+        .card img { width: 100%; height: 120px; object-fit: cover; background: #eee; }
+        .card-body { padding: 10px; text-align: center; }
+        .card h3 { font-size: 14px; margin: 5px 0; height: 35px; overflow: hidden; }
+        .price { color: var(--accent); font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+        .add-btn { background: var(--primary); color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .add-btn:active { background: #0d263d; transform: scale(0.95); }
+        
+        /* السلة */
+        .cart-bar { position: fixed; bottom: 0; width: 100%; background: white; border-top: 1px solid #ddd; padding: 15px; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; }
+        .cart-total { font-size: 14px; }
+        .cart-total b { font-size: 20px; color: var(--primary); }
+        .order-btn { background: #25D366; color: white; padding: 12px 20px; border-radius: 10px; text-decoration: none; font-weight: bold; display: flex; align-items: center; border: none; }
+        
+        /* رسالة تأكيد الإضافة */
+        #toast { visibility: hidden; min-width: 200px; background-color: #333; color: #fff; text-align: center; border-radius: 20px; padding: 10px; position: fixed; z-index: 1000; left: 50%; transform: translateX(-50%); bottom: 100px; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 1.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 100px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 100px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2 style="margin:0;">YemShop يم شوب</h2>
+    <span>تسوق وتوصيل في كل اليمن</span>
+</header>
+<div class="promo-banner">توصيل سريع لجميع المحافظات 🚚</div>
+
+<div class="container" id="items">
+    </div>
+
+<div id="toast">تمت الإضافة للسلة ✅</div>
+
+<div class="cart-bar">
+    <div class="cart-total">الإجمالي: <br><b id="total">0</b> <small>ريال</small></div>
+    <button class="order-btn" onclick="sendToWhatsApp()">
+        طلب عبر واتساب 💬
+    </button>
+</div>
+
+<script>
+    // قائمة المنتجات - يمكنك تعديلها بسهولة من هنا
+    const products = [
+        { id: 1, name: "هاتف جالكسي S24 ألترا", price: 550000, img: "https://via.placeholder.com/150/1a3c5e/white?text=S24" },
+        { id: 2, name: "شاحن أصلي سريع 45 وات", price: 12000, img: "https://via.placeholder.com/150/ff8c00/white?text=Charger" },
+        { id: 3, name: "سماعات آير بودز برو", price: 45000, img: "https://via.placeholder.com/150/1a3c5e/white?text=AirPods" },
+        { id: 4, name: "ساعة ذكية مقاومة للماء", price: 30000, img: "https://via.placeholder.com/150/ff8c00/white?text=Watch" },
+        { id: 5, name: "باور بانك 20,000 مللي أمبير", price: 18000, img: "https://via.placeholder.com/150/1a3c5e/white?text=PowerBank" }
+    ];
+
+    let cart = [];
+    let totalPrice = 0;
+
+    // عرض المنتجات
+    const container = document.getElementById('items');
+    products.forEach(p => {
+        container.innerHTML += `
+            <div class="card">
+                <img src="${p.img}" alt="${p.name}">
+                <div class="card-body">
+                    <h3>${p.name}</h3>
+                    <div class="price">${p.price.toLocaleString()} ر.ي</div>
+                    <button class="add-btn" onclick="addToCart('${p.name}', ${p.price})">إضافة للسلة</button>
+                </div>
+            </div>
+        `;
+    });
+
+    function addToCart(name, price) {
+        cart.push({name, price});
+        totalPrice += price;
+        document.getElementById('total').innerText = totalPrice.toLocaleString();
+        
+        // إظهار تنبيه
+        const toast = document.getElementById("toast");
+        toast.className = "show";
+        setTimeout(() => toast.className = toast.className.replace("show", ""), 2000);
+    }
+
+    function sendToWhatsApp() {
+        if (cart.length === 0) return alert("السلة فارغة!");
+        
+        const myNumber = "9677XXXXXXXX"; // <--- ضع رقم جوالك اليمني هنا
+        let msg = "طلب جديد من YemShop 🛒\n\n";
+        cart.forEach((item, i) => msg += `${i+1}. ${item.name} (${item.price.toLocaleString()} ريال)\n`);
+        msg += `\n💰 الإجمالي: ${totalPrice.toLocaleString()} ريال يمني\n📍 يرجى تأكيد الطلب.`;
+        
+        window.open(`https://wa.me/${myNumber}?text=${encodeURIComponent(msg)}`);
+    }
+</script>
+
+</body>
+</html>
